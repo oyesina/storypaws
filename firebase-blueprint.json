@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Child learning profile, avatar choices, virtual pet growth, reading streaks, badges, theme preference, and parent controls. No PII (no email/phone/address) is stored here.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "nickname": { "type": "string", "description": "Kid-safe display nickname (1-20 chars)" },
+        "childAge": { "type": "integer", "description": "Child age selected at onboarding (0 unset, 3-12 typical, max 18)" },
+        "onboardingDone": { "type": "boolean", "description": "Whether first-login name and age setup is finished" },
+        "avatarAnimal": { "type": "string", "enum": ["FOX", "BEAR", "OWL", "BUNNY", "FROG", "CAT"] },
+        "avatarBg": { "type": "string", "description": "Background color token name" },
+        "avatarAccessory": { "type": "string", "enum": ["NONE", "EXPLORER_HAT", "FLOWER_CROWN", "GLASSES", "WIZARD_STAR", "HEADPHONES"] },
+        "avatarFrame": { "type": "string", "enum": ["CLASSIC", "RAINBOW", "GOLD_STARS", "MINT_LEAF"] },
+        "petSpecies": { "type": "string", "enum": ["DRAGON", "BUNNY", "PUP"] },
+        "petName": { "type": "string", "description": "Pet buddy nickname (1-16 chars)" },
+        "petXp": { "type": "integer", "description": "Cumulative XP driving pet evolution stages" },
+        "petHappiness": { "type": "integer", "description": "Pet mood score 0-100" },
+        "stars": { "type": "integer", "description": "Earned reward stars" },
+        "currentStreak": { "type": "integer", "description": "Current daily reading streak count" },
+        "bestStreak": { "type": "integer", "description": "Longest reading streak achieved" },
+        "lastReadDate": { "type": "string", "description": "ISO date YYYY-MM-DD of last reading activity" },
+        "dailyMinutesGoal": { "type": "integer", "description": "Daily reading target in minutes (5-60)" },
+        "todayMinutes": { "type": "integer", "description": "Minutes read on lastReadDate" },
+        "totalMinutes": { "type": "integer", "description": "All-time reading minutes" },
+        "lessonsCompleted": { "type": "integer", "description": "Total completed story/chat/goal lessons" },
+        "chatTurnsCount": { "type": "integer", "description": "Total animal guide chat turns" },
+        "cheersGiven": { "type": "integer", "description": "Total clubhouse cheers sent" },
+        "themeChanges": { "type": "integer", "description": "Count of theme palette changes" },
+        "earnedBadges": { "type": "array", "description": "Bounded list of unlocked badge IDs (max 20)" },
+        "themeId": { "type": "string", "enum": ["MEADOW", "BERRY", "LAGOON", "MANGO"] },
+        "darkMode": { "type": "boolean", "description": "Cozy dark mode toggle" },
+        "autoVoice": { "type": "boolean", "description": "Auto-read animal voice prompts" },
+        "voiceId": { "type": "string", "enum": ["KORE", "PUCK", "AOEDE", "LEDA", "CHARON"], "description": "Selected expressive reader narrator voice" },
+        "clubhousePosting": { "type": "boolean", "description": "Parent control allowing clubhouse posts" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "nickname", "avatarAnimal", "avatarBg", "avatarAccessory", "avatarFrame",
+        "petSpecies", "petName", "petXp", "petHappiness", "stars", "currentStreak",
+        "bestStreak", "lastReadDate", "dailyMinutesGoal", "todayMinutes", "totalMinutes",
+        "lessonsCompleted", "chatTurnsCount", "cheersGiven", "themeChanges", "earnedBadges",
+        "themeId", "darkMode", "autoVoice", "clubhousePosting", "createdAt", "updatedAt"
+      ]
+    },
+    "LessonRecord": {
+      "title": "LessonRecord",
+      "description": "Completed interactive story, animal learning chat session, or daily reading challenge entry for the parent dashboard.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "lessonType": { "type": "string", "enum": ["STORY", "CHAT", "READING_GOAL"] },
+        "guideName": { "type": "string" },
+        "topic": { "type": "string" },
+        "minutes": { "type": "integer" },
+        "starsEarned": { "type": "integer" },
+        "dateKey": { "type": "string", "description": "ISO date YYYY-MM-DD" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "lessonType", "guideName", "topic", "minutes", "starsEarned", "dateKey", "createdAt"]
+    },
+    "ClubhouseMessage": {
+      "title": "ClubhouseMessage",
+      "description": "Safe, moderated achievement post shared in the StoryPaws kids clubhouse room.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderAnimal": { "type": "string", "enum": ["FOX", "BEAR", "OWL", "BUNNY", "FROG", "CAT"] },
+        "senderBg": { "type": "string" },
+        "badgeLabel": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["ACHIEVEMENT", "CHEER", "CHAT"] },
+        "text": { "type": "string" },
+        "room": { "type": "string", "enum": ["achievements"] },
+        "moderationStatus": { "type": "string", "enum": ["APPROVED"] },
+        "cheersCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "senderName", "senderAnimal", "senderBg", "badgeLabel",
+        "messageType", "text", "room", "moderationStatus", "cheersCount",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Owner-isolated child learning profile and app preferences."
+    },
+    "/users/{userId}/lessons/{lessonId}": {
+      "schema": { "$ref": "LessonRecord" },
+      "description": "Owner-isolated lesson history powering parent dashboard charts."
+    },
+    "/clubhouseMessages/{messageId}": {
+      "schema": { "$ref": "ClubhouseMessage" },
+      "description": "Shared moderated achievement clubhouse messages readable by signed-in families."
+    }
+  }
+}

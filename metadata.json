@@ -1,0 +1,6 @@
+{
+  "name": "StoryPaws",
+  "description": "A playful children's learning game with interactive stories, friendly animal chat guides, voice prompts, reading streaks, a growing virtual pet, badges, avatar creator, moderated achievement club, theme palettes, and a parent dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

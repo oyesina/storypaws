@@ -1,0 +1,213 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAnimal(val) {
+      return val is string && val in ['FOX', 'BEAR', 'OWL', 'BUNNY', 'FROG', 'CAT'];
+    }
+
+    function isValidAccessory(val) {
+      return val is string && val in ['NONE', 'EXPLORER_HAT', 'FLOWER_CROWN', 'GLASSES', 'WIZARD_STAR', 'HEADPHONES'];
+    }
+
+    function isValidFrame(val) {
+      return val is string && val in ['CLASSIC', 'RAINBOW', 'GOLD_STARS', 'MINT_LEAF'];
+    }
+
+    function isValidPetSpecies(val) {
+      return val is string && val in ['DRAGON', 'BUNNY', 'PUP'];
+    }
+
+    function isValidThemeId(val) {
+      return val is string && val in ['MEADOW', 'BERRY', 'LAGOON', 'MANGO'];
+    }
+
+    function isValidVoiceId(val) {
+      return val is string && val in ['KORE', 'PUCK', 'AOEDE', 'LEDA', 'CHARON'];
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 20 &&
+             (!('childAge' in data) || (data.childAge is int && data.childAge >= 0 && data.childAge <= 18)) &&
+             (!('onboardingDone' in data) || data.onboardingDone is bool) &&
+             isValidAnimal(data.avatarAnimal) &&
+             data.avatarBg is string && data.avatarBg.size() >= 1 && data.avatarBg.size() <= 16 &&
+             isValidAccessory(data.avatarAccessory) &&
+             isValidFrame(data.avatarFrame) &&
+             isValidPetSpecies(data.petSpecies) &&
+             data.petName is string && data.petName.size() >= 1 && data.petName.size() <= 16 &&
+             data.petXp is int && data.petXp >= 0 && data.petXp <= 100000 &&
+             data.petHappiness is int && data.petHappiness >= 0 && data.petHappiness <= 100 &&
+             data.stars is int && data.stars >= 0 && data.stars <= 1000000 &&
+             data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 10000 &&
+             data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 10000 &&
+             data.lastReadDate is string && data.lastReadDate.size() <= 12 &&
+             data.dailyMinutesGoal is int && data.dailyMinutesGoal >= 5 && data.dailyMinutesGoal <= 60 &&
+             data.todayMinutes is int && data.todayMinutes >= 0 && data.todayMinutes <= 300 &&
+             data.totalMinutes is int && data.totalMinutes >= 0 && data.totalMinutes <= 100000 &&
+             data.lessonsCompleted is int && data.lessonsCompleted >= 0 && data.lessonsCompleted <= 100000 &&
+             data.chatTurnsCount is int && data.chatTurnsCount >= 0 && data.chatTurnsCount <= 100000 &&
+             data.cheersGiven is int && data.cheersGiven >= 0 && data.cheersGiven <= 100000 &&
+             data.themeChanges is int && data.themeChanges >= 0 && data.themeChanges <= 10000 &&
+             data.earnedBadges is list && data.earnedBadges.size() <= 20 &&
+             (data.earnedBadges.size() == 0 || data.earnedBadges[0] is string) &&
+             isValidThemeId(data.themeId) &&
+             data.darkMode is bool &&
+             data.autoVoice is bool &&
+             (!('voiceId' in data) || isValidVoiceId(data.voiceId)) &&
+             data.clubhousePosting is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLesson(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.lessonType is string && data.lessonType in ['STORY', 'CHAT', 'READING_GOAL'] &&
+             data.guideName is string && data.guideName.size() >= 1 && data.guideName.size() <= 30 &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 60 &&
+             data.minutes is int && data.minutes >= 1 && data.minutes <= 60 &&
+             data.starsEarned is int && data.starsEarned >= 1 && data.starsEarned <= 100 &&
+             data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 12 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidClubhouseMessage(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 20 &&
+             isValidAnimal(data.senderAnimal) &&
+             data.senderBg is string && data.senderBg.size() >= 1 && data.senderBg.size() <= 16 &&
+             data.badgeLabel is string && data.badgeLabel.size() <= 30 &&
+             data.messageType is string && data.messageType in ['ACHIEVEMENT', 'CHEER', 'CHAT'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 200 &&
+             data.room == 'achievements' &&
+             data.moderationStatus == 'APPROVED' &&
+             data.cheersCount is int && data.cheersCount >= 0 && data.cheersCount <= 100000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 1. User Profiles (strictly owner-isolated, no PII stored)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'nickname', 'childAge', 'onboardingDone', 'avatarAnimal', 'avatarBg', 'avatarAccessory', 'avatarFrame',
+                         'petSpecies', 'petName', 'petXp', 'petHappiness', 'stars', 'currentStreak',
+                         'bestStreak', 'lastReadDate', 'dailyMinutesGoal', 'todayMinutes', 'totalMinutes',
+                         'lessonsCompleted', 'chatTurnsCount', 'cheersGiven', 'themeChanges', 'earnedBadges',
+                         'themeId', 'darkMode', 'autoVoice', 'voiceId', 'clubhousePosting', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'nickname', 'childAge', 'onboardingDone', 'avatarAnimal', 'avatarBg', 'avatarAccessory', 'avatarFrame',
+                         'petSpecies', 'petName', 'petXp', 'petHappiness', 'stars', 'currentStreak',
+                         'bestStreak', 'lastReadDate', 'dailyMinutesGoal', 'todayMinutes', 'totalMinutes',
+                         'lessonsCompleted', 'chatTurnsCount', 'cheersGiven', 'themeChanges', 'earnedBadges',
+                         'themeId', 'darkMode', 'autoVoice', 'voiceId', 'clubhousePosting', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'nickname', 'childAge', 'onboardingDone', 'avatarAnimal', 'avatarBg', 'avatarAccessory', 'avatarFrame',
+                         'petSpecies', 'petName', 'petXp', 'petHappiness', 'stars', 'currentStreak',
+                         'bestStreak', 'lastReadDate', 'dailyMinutesGoal', 'todayMinutes', 'totalMinutes',
+                         'lessonsCompleted', 'chatTurnsCount', 'cheersGiven', 'themeChanges', 'earnedBadges',
+                         'themeId', 'darkMode', 'autoVoice', 'voiceId', 'clubhousePosting', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // 2. Lesson History Subcollection (Parent ownership via path wildcard)
+      match /lessons/{lessonId} {
+        allow get: if isOwner(userId) && isValidId(lessonId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(lessonId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'lessonType', 'guideName', 'topic', 'minutes',
+                           'starsEarned', 'dateKey', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'lessonType', 'guideName', 'topic', 'minutes',
+                           'starsEarned', 'dateKey', 'createdAt'
+                         ]) &&
+                         isValidLesson(incoming());
+
+        allow delete: if isOwner(userId) && isValidId(lessonId);
+      }
+    }
+
+    // 3. Moderated Clubhouse Achievement Messages (shared read for signed-in families)
+    match /clubhouseMessages/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) && resource.data.moderationStatus == 'APPROVED';
+      allow list: if isSignedIn() &&
+                     resource.data.room == 'achievements' &&
+                     resource.data.moderationStatus == 'APPROVED';
+
+      allow create: if isSignedIn() &&
+                       isValidId(messageId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().cheersCount == 0 &&
+                       incoming().keys().hasAll([
+                         'userId', 'senderName', 'senderAnimal', 'senderBg', 'badgeLabel',
+                         'messageType', 'text', 'room', 'moderationStatus', 'cheersCount',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'senderName', 'senderAnimal', 'senderBg', 'badgeLabel',
+                         'messageType', 'text', 'room', 'moderationStatus', 'cheersCount',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidClubhouseMessage(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidClubhouseMessage(incoming()) &&
+                       isValidId(messageId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['cheersCount', 'updatedAt']) &&
+                       incoming().cheersCount == existing().cheersCount + 1;
+
+      allow delete: if isSignedIn() && isValidId(messageId) && existing().userId == request.auth.uid;
+    }
+  }
+}
